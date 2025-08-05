@@ -1,0 +1,62 @@
+import 'dart:convert';
+import 'package:http/http.dart' as http;
+
+class ApiService {
+  final String baseUrl = 'http://192.168.73.117:3000';
+  final String googleFormUrl = 'https://forms.gle/nXDHGTYJkLVncEkf8'; // Replace with your Google Form link
+  final String adminPasscode = 'ADMIN123'; // Replace with a secure passcode
+
+  Future<String> generateQRCode(String userId) async {
+    final response = await http.post(
+      Uri.parse('$baseUrl/generate-qr'),
+      headers: {'Content-Type': 'application/json'},
+      body: jsonEncode({'userId': userId, 'formUrl': googleFormUrl}),
+    );
+
+    if (response.statusCode == 200) {
+      return jsonDecode(response.body)['qrCode'];
+    } else {
+      throw Exception('Failed to generate QR code');
+    }
+  }
+
+  Future<void> submitTask(String token, String missionId, String taskType, String data, String status) async {
+    final response = await http.post(
+      Uri.parse('$baseUrl/submit-task'),
+      headers: {'Authorization': 'Bearer $token', 'Content-Type': 'application/json'},
+      body: jsonEncode({'missionId': missionId, 'taskType': taskType, 'data': data, 'status': status, 'userId': token.split('.')[0]}),
+    );
+
+    if (response.statusCode != 200) {
+      throw Exception('Failed to submit task');
+    }
+  }
+
+  Future<void> approveTask(String token, String taskId, bool approved) async {
+    final response = await http.post(
+      Uri.parse('$baseUrl/approve-task'),
+      headers: {'Authorization': 'Bearer $token', 'Content-Type': 'application/json'},
+      body: jsonEncode({'taskId': taskId, 'approved': approved}),
+    );
+
+    if (response.statusCode != 200) {
+      throw Exception('Failed to approve task');
+    }
+  }
+
+  Future<void> deleteUser(String adminToken, String userId) async {
+    final response = await http.delete(
+      Uri.parse('$baseUrl/delete-user/$userId'),
+      headers: {'Authorization': 'Bearer $adminToken', 'Content-Type': 'application/json'},
+    );
+
+    if (response.statusCode != 200) {
+      throw Exception('Failed to delete user');
+    }
+  }
+
+  Future<bool> validateAdminPasscode(String passcode) async {
+    // Simulate passcode validation (replace with actual backend call)
+    return passcode == adminPasscode;
+  }
+}
