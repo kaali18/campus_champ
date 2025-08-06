@@ -5,7 +5,7 @@ import 'package:provider/provider.dart';
 import 'package:campus_champ/providers/auth_provider.dart';
 import 'screens/dashboard_screen.dart';
 import 'screens/login_screen.dart';
-import 'screens/signup_screen.dart';
+
 
 void main() {
   runApp(TAPAmbassadorApp());
@@ -26,7 +26,7 @@ class TAPAmbassadorApp extends StatelessWidget {
         home: SplashScreen(),
         routes: {
           '/login': (context) => LoginScreen(),
-          '/register': (context) => RegisterScreen(), // Corrected to /register
+          
           '/dashboard': (context) => DashboardScreen(),
           '/admin': (context) => AdminDashboard(),
         },

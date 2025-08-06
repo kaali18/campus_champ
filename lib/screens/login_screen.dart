@@ -117,209 +117,213 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
 
   @override
   Widget build(BuildContext context) {
+    final screenWidth = MediaQuery.of(context).size.width;
+    final isDesktop = screenWidth > 800;
+    final cardWidth = isDesktop ? 500.0 : screenWidth * 0.9;
+    
     return Scaffold(
       backgroundColor: Color(0xFF121926),
       body: SafeArea(
         child: FadeTransition(
           opacity: _fadeAnimation,
-          child: SingleChildScrollView(
-            padding: EdgeInsets.symmetric(horizontal: 24, vertical: 40),
-            child: Form(
-              key: _formKey,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  SizedBox(height: 20),
-                  Center(
-                    child: Text(
-                      'Campus Champ',
-                      style: TextStyle(
-                        fontSize: 32,
-                        fontWeight: FontWeight.bold,
-                        color: Colors.white,
-                        letterSpacing: 1.2,
+          child: Center(
+            child: SingleChildScrollView(
+              padding: EdgeInsets.symmetric(
+                horizontal: isDesktop ? 40 : 24, 
+                vertical: isDesktop ? 60 : 40
+              ),
+              child: Container(
+                width: cardWidth,
+                child: Form(
+                  key: _formKey,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      SizedBox(height: isDesktop ? 40 : 20),
+                      Center(
+                        child: Text(
+                          'Campus Champ',
+                          style: TextStyle(
+                            fontSize: isDesktop ? 48 : 32,
+                            fontWeight: FontWeight.bold,
+                            color: Colors.white,
+                            letterSpacing: 1.2,
+                          ),
+                        ),
                       ),
-                    ),
-                  ),
-                  SizedBox(height: 10),
-                  Center(
-                    child: Text(
-                      'Login to your account',
-                      style: TextStyle(
-                        fontSize: 16,
-                        color: Colors.white70,
+                      SizedBox(height: isDesktop ? 20 : 10),
+                      Center(
+                        child: Text(
+                          'Login to your account',
+                          style: TextStyle(
+                            fontSize: isDesktop ? 20 : 16,
+                            color: Colors.white70,
+                          ),
+                        ),
                       ),
-                    ),
-                  ),
-                  SizedBox(height: 40),
-                  Card(
-                    elevation: 8,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16),
-                    ),
-                    color: Color(0xFF1E2A3A),
-                    child: Padding(
-                      padding: EdgeInsets.all(24),
-                      child: Column(
-                        children: [
-                          Row(
+                      SizedBox(height: isDesktop ? 60 : 40),
+                      Card(
+                        elevation: 8,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(16),
+                        ),
+                        color: Color(0xFF1E2A3A),
+                        child: Padding(
+                          padding: EdgeInsets.all(isDesktop ? 32 : 24),
+                          child: Column(
                             children: [
-                              Expanded(
-                                child: ElevatedButton(
-                                  onPressed: () => setState(() => _isAdminLogin = false),
-                                  child: Text(
-                                    'User Login',
-                                    style: TextStyle(fontSize: 16),
-                                  ),
-                                  style: ElevatedButton.styleFrom(
-                                    backgroundColor: !_isAdminLogin ? Colors.blue[600] : Colors.grey[700],
-                                    foregroundColor: Colors.white,
-                                    padding: EdgeInsets.symmetric(vertical: 14),
-                                    shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(8),
+                              Row(
+                                children: [
+                                  Expanded(
+                                    child: ElevatedButton(
+                                      onPressed: () => setState(() => _isAdminLogin = false),
+                                      child: Text(
+                                        'User Login',
+                                        style: TextStyle(fontSize: isDesktop ? 18 : 16),
+                                      ),
+                                      style: ElevatedButton.styleFrom(
+                                        backgroundColor: !_isAdminLogin ? Colors.blue[600] : Colors.grey[700],
+                                        foregroundColor: Colors.white,
+                                        padding: EdgeInsets.symmetric(vertical: isDesktop ? 16 : 14),
+                                        shape: RoundedRectangleBorder(
+                                          borderRadius: BorderRadius.circular(8),
+                                        ),
+                                      ),
                                     ),
                                   ),
-                                ),
+                                  SizedBox(width: 12),
+                                  Expanded(
+                                    child: ElevatedButton(
+                                      onPressed: () => setState(() => _isAdminLogin = true),
+                                      child: Text(
+                                        'Admin Login',
+                                        style: TextStyle(fontSize: isDesktop ? 18 : 16),
+                                      ),
+                                      style: ElevatedButton.styleFrom(
+                                        backgroundColor: _isAdminLogin ? Colors.blue[600] : Colors.grey[700],
+                                        foregroundColor: Colors.white,
+                                        padding: EdgeInsets.symmetric(vertical: isDesktop ? 16 : 14),
+                                        shape: RoundedRectangleBorder(
+                                          borderRadius: BorderRadius.circular(8),
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ],
                               ),
-                              SizedBox(width: 12),
-                              Expanded(
-                                child: ElevatedButton(
-                                  onPressed: () => setState(() => _isAdminLogin = true),
-                                  child: Text(
-                                    'Admin Login',
-                                    style: TextStyle(fontSize: 16),
-                                  ),
-                                  style: ElevatedButton.styleFrom(
-                                    backgroundColor: _isAdminLogin ? Colors.blue[600] : Colors.grey[700],
-                                    foregroundColor: Colors.white,
-                                    padding: EdgeInsets.symmetric(vertical: 14),
-                                    shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(8),
+                              SizedBox(height: isDesktop ? 32 : 24),
+                              if (!_isAdminLogin) ...[
+                                TextFormField(
+                                  controller: _emailController,
+                                  decoration: InputDecoration(
+                                    labelText: 'Email',
+                                    labelStyle: TextStyle(color: Colors.white70),
+                                    prefixIcon: Icon(Icons.email, color: Colors.blue[400]),
+                                    filled: true,
+                                    fillColor: Color(0xFF2A3647),
+                                    border: OutlineInputBorder(
+                                      borderRadius: BorderRadius.circular(12),
+                                      borderSide: BorderSide.none,
+                                    ),
+                                    focusedBorder: OutlineInputBorder(
+                                      borderRadius: BorderRadius.circular(12),
+                                      borderSide: BorderSide(color: Color.fromARGB(255, 66, 165, 245), width: 2),
                                     ),
                                   ),
+                                  style: TextStyle(color: Colors.white),
+                                  validator: (value) {
+                                    if (value == null || value.isEmpty) {
+                                      return 'Please enter your email';
+                                    }
+                                    if (!value.contains('@')) {
+                                      return 'Please enter a valid email';
+                                    }
+                                    return null;
+                                  },
+                                ),
+                                SizedBox(height: 16),
+                                TextFormField(
+                                  controller: _passwordController,
+                                  decoration: InputDecoration(
+                                    labelText: 'Password',
+                                    labelStyle: TextStyle(color: Colors.white70),
+                                    prefixIcon: Icon(Icons.lock, color: Colors.blue[400]),
+                                    filled: true,
+                                    fillColor: Color(0xFF2A3647),
+                                    border: OutlineInputBorder(
+                                      borderRadius: BorderRadius.circular(12),
+                                      borderSide: BorderSide.none,
+                                    ),
+                                    focusedBorder: OutlineInputBorder(
+                                      borderRadius: BorderRadius.circular(12),
+                                      borderSide: BorderSide(color: Color.fromARGB(255, 66, 165, 245), width: 2),
+                                    ),
+                                  ),
+                                  style: TextStyle(color: Colors.white),
+                                  obscureText: true,
+                                  validator: (value) {
+                                    if (value == null || value.isEmpty) {
+                                      return 'Please enter your password';
+                                    }
+                                    return null;
+                                  },
+                                ),
+                              ] else ...[
+                                TextFormField(
+                                  controller: _adminPasscodeController,
+                                  decoration: InputDecoration(
+                                    labelText: 'Admin Passcode',
+                                    labelStyle: TextStyle(color: Colors.white70),
+                                    prefixIcon: Icon(Icons.admin_panel_settings, color: Colors.blue[400]),
+                                    filled: true,
+                                    fillColor: Color(0xFF2A3647),
+                                    border: OutlineInputBorder(
+                                      borderRadius: BorderRadius.circular(12),
+                                      borderSide: BorderSide.none,
+                                    ),
+                                    focusedBorder: OutlineInputBorder(
+                                      borderRadius: BorderRadius.circular(12),
+                                      borderSide: BorderSide(color: Color.fromARGB(255, 66, 165, 245), width: 2),
+                                    ),
+                                  ),
+                                  style: TextStyle(color: Colors.white),
+                                  obscureText: true,
+                                  validator: (value) {
+                                    if (value == null || value.isEmpty) {
+                                      return 'Please enter admin passcode';
+                                    }
+                                    return null;
+                                  },
+                                ),
+                              ],
+                              SizedBox(height: 24),
+                              ElevatedButton(
+                                onPressed: _isLoading ? null : _login,
+                                child: _isLoading
+                                    ? CircularProgressIndicator(color: Colors.white)
+                                    : Text(
+                                        'Login',
+                                        style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                                      ),
+                                style: ElevatedButton.styleFrom(
+                                  backgroundColor: Colors.blue[600],
+                                  foregroundColor: Colors.white,
+                                  padding: EdgeInsets.symmetric(vertical: 16, horizontal: 50),
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(12),
+                                  ),
+                                  elevation: 2,
                                 ),
                               ),
                             ],
                           ),
-                          SizedBox(height: 24),
-                          if (!_isAdminLogin) ...[
-                            TextFormField(
-                              controller: _emailController,
-                              decoration: InputDecoration(
-                                labelText: 'Email',
-                                labelStyle: TextStyle(color: Colors.white70),
-                                prefixIcon: Icon(Icons.email, color: Colors.blue[400]),
-                                filled: true,
-                                fillColor: Color(0xFF2A3647),
-                                border: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(12),
-                                  borderSide: BorderSide.none,
-                                ),
-                                focusedBorder: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(12),
-                                  borderSide: BorderSide(color: Color.fromARGB(255, 66, 165, 245), width: 2),
-                                ),
-                              ),
-                              style: TextStyle(color: Colors.white),
-                              validator: (value) {
-                                if (value == null || value.isEmpty) {
-                                  return 'Please enter your email';
-                                }
-                                if (!value.contains('@')) {
-                                  return 'Please enter a valid email';
-                                }
-                                return null;
-                              },
-                            ),
-                            SizedBox(height: 16),
-                            TextFormField(
-                              controller: _passwordController,
-                              decoration: InputDecoration(
-                                labelText: 'Password',
-                                labelStyle: TextStyle(color: Colors.white70),
-                                prefixIcon: Icon(Icons.lock, color: Colors.blue[400]),
-                                filled: true,
-                                fillColor: Color(0xFF2A3647),
-                                border: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(12),
-                                  borderSide: BorderSide.none,
-                                ),
-                                focusedBorder: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(12),
-                                  borderSide: BorderSide(color: Color.fromARGB(255, 66, 165, 245), width: 2),
-                                ),
-                              ),
-                              style: TextStyle(color: Colors.white),
-                              obscureText: true,
-                              validator: (value) {
-                                if (value == null || value.isEmpty) {
-                                  return 'Please enter your password';
-                                }
-                                return null;
-                              },
-                            ),
-                          ] else ...[
-                            TextFormField(
-                              controller: _adminPasscodeController,
-                              decoration: InputDecoration(
-                                labelText: 'Admin Passcode',
-                                labelStyle: TextStyle(color: Colors.white70),
-                                prefixIcon: Icon(Icons.admin_panel_settings, color: Colors.blue[400]),
-                                filled: true,
-                                fillColor: Color(0xFF2A3647),
-                                border: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(12),
-                                  borderSide: BorderSide.none,
-                                ),
-                                focusedBorder: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(12),
-                                  borderSide: BorderSide(color: Color.fromARGB(255, 66, 165, 245), width: 2),
-                                ),
-                              ),
-                              style: TextStyle(color: Colors.white),
-                              obscureText: true,
-                              validator: (value) {
-                                if (value == null || value.isEmpty) {
-                                  return 'Please enter admin passcode';
-                                }
-                                return null;
-                              },
-                            ),
-                          ],
-                          SizedBox(height: 24),
-                          ElevatedButton(
-                            onPressed: _isLoading ? null : _login,
-                            child: _isLoading
-                                ? CircularProgressIndicator(color: Colors.white)
-                                : Text(
-                                    'Login',
-                                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-                                  ),
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: Colors.blue[600],
-                              foregroundColor: Colors.white,
-                              padding: EdgeInsets.symmetric(vertical: 16, horizontal: 50),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(12),
-                              ),
-                              elevation: 2,
-                            ),
-                          ),
-                        ],
+                        ),
                       ),
-                    ),
+                SizedBox(height: 24),
+               
+                    ],
                   ),
-                  SizedBox(height: 24),
-                  if (!_isAdminLogin) ...[
-                    TextButton(
-                      onPressed: () => Navigator.pushNamed(context, '/register'),
-                      child: Text(
-                        'Don\'t have an account? Register here',
-                        style: TextStyle(color: Colors.blue[400], fontSize: 16),
-                      ),
-                    ),
-                  ],
-                ],
+                ),
               ),
             ),
           ),

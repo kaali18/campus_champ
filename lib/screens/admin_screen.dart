@@ -557,9 +557,13 @@ class _AdminDashboardState extends State<AdminDashboard> with SingleTickerProvid
 
   @override
   Widget build(BuildContext context) {
+    final screenWidth = MediaQuery.of(context).size.width;
+    final isDesktop = screenWidth > 1024;
+    final isTablet = screenWidth > 768;
+
     return Scaffold(
       backgroundColor: Color(0xFF121926),
-      appBar: AppBar(
+      appBar: isDesktop ? null : AppBar(
         title: Text(
           'Admin Dashboard',
           style: GoogleFonts.poppins(
@@ -588,107 +592,122 @@ class _AdminDashboardState extends State<AdminDashboard> with SingleTickerProvid
           ),
         ],
       ),
-      body: FadeTransition(
-        opacity: _fadeAnimation,
-        child: _isLoading
-            ? Center(
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    CircularProgressIndicator(color: Colors.blue[400]),
-                    SizedBox(height: 16),
-                    Text(
-                      'Loading dashboard...',
-                      style: GoogleFonts.poppins(color: Colors.white70),
-                    ),
-                  ],
-                ),
-              )
-            : _errorMessage != null
-                ? Center(
-                    child: Padding(
-                      padding: EdgeInsets.all(24),
+      body: isDesktop 
+          ? _buildDesktopAdminLayout()
+          : FadeTransition(
+              opacity: _fadeAnimation,
+              child: _isLoading
+                  ? Center(
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          Icon(Icons.error_outline, color: Colors.red[400], size: 48),
+                          CircularProgressIndicator(color: Colors.blue[400]),
                           SizedBox(height: 16),
                           Text(
-                            _errorMessage!,
-                            style: GoogleFonts.poppins(color: Colors.red[400], fontSize: 16),
-                            textAlign: TextAlign.center,
-                          ),
-                          SizedBox(height: 24),
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              ElevatedButton(
-                                onPressed: () {
-                                  setState(() => _errorMessage = null);
-                                  _initializeAndLoadData();
-                                },
-                                child: Text('Retry', style: GoogleFonts.poppins(color: Colors.white)),
-                                style: ElevatedButton.styleFrom(
-                                  backgroundColor: Colors.blue[400],
-                                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                                  padding: EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-                                ),
-                              ),
-                              SizedBox(width: 12),
-                              ElevatedButton(
-                                onPressed: _redirectToLogin,
-                                child: Text('Login', style: GoogleFonts.poppins(color: Colors.white)),
-                                style: ElevatedButton.styleFrom(
-                                  backgroundColor: Colors.green[600],
-                                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                                  padding: EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-                                ),
-                              ),
-                            ],
+                            'Loading dashboard...',
+                            style: GoogleFonts.poppins(color: Colors.white70),
                           ),
                         ],
                       ),
-                    ),
-                  )
-                : SingleChildScrollView(
-                    padding: EdgeInsets.all(24),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        if (_isUploadingCSV)
-                          Container(
-                            width: double.infinity,
-                            padding: EdgeInsets.all(16),
-                            margin: EdgeInsets.only(bottom: 24),
-                            decoration: BoxDecoration(
-                              color: Colors.orange[700],
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                            child: Row(
+                    )
+                  : _errorMessage != null
+                      ? Center(
+                          child: Padding(
+                            padding: EdgeInsets.all(isTablet ? 32 : 24),
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
                               children: [
-                                SizedBox(
-                                  width: 20,
-                                  height: 20,
-                                  child: CircularProgressIndicator(
-                                    strokeWidth: 2,
-                                    color: Colors.white,
-                                  ),
-                                ),
-                                SizedBox(width: 12),
+                                Icon(Icons.error_outline, color: Colors.red[400], size: isTablet ? 60 : 48),
+                                SizedBox(height: isTablet ? 20 : 16),
                                 Text(
-                                  'Uploading and processing CSV file...',
-                                  style: GoogleFonts.poppins(color: Colors.white, fontWeight: FontWeight.w500),
+                                  _errorMessage!,
+                                  style: GoogleFonts.poppins(
+                                    color: Colors.red[400], 
+                                    fontSize: isTablet ? 18 : 16,
+                                  ),
+                                  textAlign: TextAlign.center,
+                                ),
+                                SizedBox(height: isTablet ? 32 : 24),
+                                Row(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    ElevatedButton(
+                                      onPressed: () {
+                                        setState(() => _errorMessage = null);
+                                        _initializeAndLoadData();
+                                      },
+                                      child: Text('Retry', style: GoogleFonts.poppins(color: Colors.white)),
+                                      style: ElevatedButton.styleFrom(
+                                        backgroundColor: Colors.blue[400],
+                                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                                        padding: EdgeInsets.symmetric(
+                                          horizontal: isTablet ? 24 : 20, 
+                                          vertical: isTablet ? 16 : 12,
+                                        ),
+                                      ),
+                                    ),
+                                    SizedBox(width: isTablet ? 16 : 12),
+                                    ElevatedButton(
+                                      onPressed: _redirectToLogin,
+                                      child: Text('Login', style: GoogleFonts.poppins(color: Colors.white)),
+                                      style: ElevatedButton.styleFrom(
+                                        backgroundColor: Colors.green[600],
+                                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                                        padding: EdgeInsets.symmetric(
+                                          horizontal: isTablet ? 24 : 20, 
+                                          vertical: isTablet ? 16 : 12,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
                                 ),
                               ],
                             ),
                           ),
+                        )
+                      : SingleChildScrollView(
+                          padding: EdgeInsets.all(isTablet ? 32 : 24),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              if (_isUploadingCSV)
+                                Container(
+                                  width: double.infinity,
+                                  padding: EdgeInsets.all(isTablet ? 20 : 16),
+                                  margin: EdgeInsets.only(bottom: isTablet ? 32 : 24),
+                                  decoration: BoxDecoration(
+                                    color: Colors.orange[700],
+                                    borderRadius: BorderRadius.circular(12),
+                                  ),
+                                  child: Row(
+                                    children: [
+                                      SizedBox(
+                                        width: isTablet ? 24 : 20,
+                                        height: isTablet ? 24 : 20,
+                                        child: CircularProgressIndicator(
+                                          strokeWidth: 2,
+                                          color: Colors.white,
+                                        ),
+                                      ),
+                                      SizedBox(width: isTablet ? 16 : 12),
+                                      Text(
+                                        'Uploading and processing CSV file...',
+                                        style: GoogleFonts.poppins(
+                                          color: Colors.white, 
+                                          fontWeight: FontWeight.w500,
+                                          fontSize: isTablet ? 16 : 14,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
 
-                        Row(
-                          children: [
-                            Expanded(
-                              child: _buildStatCard(
-                                'Total Submissions',
-                                _tasks.length.toString(),
+                              Row(
+                                children: [
+                                  Expanded(
+                                    child: _buildStatCard(
+                                      'Total Submissions',
+                                      _tasks.length.toString(),
                                 Icons.assignment,
                                 Colors.blue[400]!,
                               ),
@@ -1090,6 +1109,557 @@ class _AdminDashboardState extends State<AdminDashboard> with SingleTickerProvid
             ),
           ],
         ),
+      ),
+    );
+  }
+
+  Future<void> _deleteTask(String taskId) async {
+    try {
+      final confirmed = await _showConfirmationDialog('Delete Submission', 'Are you sure you want to delete this submission?');
+      if (!confirmed) return;
+
+      final response = await http.delete(
+        Uri.parse('$_baseUrl/api/admin/tasks/$taskId'),
+        headers: {
+          'Authorization': 'Bearer ${Provider.of<AuthProvider>(context, listen: false).token}',
+          'Content-Type': 'application/json',
+        },
+      ).timeout(Duration(seconds: 10));
+
+      if (response.statusCode == 200) {
+        setState(() {
+          _tasks.removeWhere((task) => task['_id'] == taskId);
+        });
+        _showSuccessMessage('Submission deleted successfully');
+      } else {
+        _showError('Failed to delete submission: ${response.statusCode}');
+      }
+    } catch (e) {
+      _showError('Error deleting submission: $e');
+    }
+  }
+
+  Widget _buildDesktopAdminLayout() {
+    return FadeTransition(
+      opacity: _fadeAnimation,
+      child: _isLoading
+          ? Center(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  CircularProgressIndicator(color: Colors.blue[400]),
+                  SizedBox(height: 20),
+                  Text(
+                    'Loading dashboard...',
+                    style: GoogleFonts.poppins(color: Colors.white70, fontSize: 18),
+                  ),
+                ],
+              ),
+            )
+          : _errorMessage != null
+              ? Center(
+                  child: Padding(
+                    padding: EdgeInsets.all(40),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(Icons.error_outline, color: Colors.red[400], size: 80),
+                        SizedBox(height: 24),
+                        Text(
+                          _errorMessage!,
+                          style: GoogleFonts.poppins(color: Colors.red[400], fontSize: 20),
+                          textAlign: TextAlign.center,
+                        ),
+                        SizedBox(height: 32),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            ElevatedButton.icon(
+                              onPressed: () {
+                                setState(() => _errorMessage = null);
+                                _initializeAndLoadData();
+                              },
+                              icon: Icon(Icons.refresh, color: Colors.white),
+                              label: Text('Retry', style: GoogleFonts.poppins(color: Colors.white, fontSize: 16)),
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: Colors.blue[400],
+                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                                padding: EdgeInsets.symmetric(horizontal: 32, vertical: 16),
+                              ),
+                            ),
+                            SizedBox(width: 20),
+                            ElevatedButton.icon(
+                              onPressed: _redirectToLogin,
+                              icon: Icon(Icons.login, color: Colors.white),
+                              label: Text('Login', style: GoogleFonts.poppins(color: Colors.white, fontSize: 16)),
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: Colors.green[600],
+                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                                padding: EdgeInsets.symmetric(horizontal: 32, vertical: 16),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                )
+              : Row(
+                  children: [
+                    // Sidebar
+                    Container(
+                      width: 300,
+                      color: Color(0xFF1E2A3A),
+                      child: Column(
+                        children: [
+                          // Header
+                          Container(
+                            padding: EdgeInsets.all(24),
+                            child: Column(
+                              children: [
+                                Row(
+                                  children: [
+                                    Icon(Icons.admin_panel_settings, color: Colors.blue[400], size: 32),
+                                    SizedBox(width: 12),
+                                    Text(
+                                      'Admin Panel',
+                                      style: GoogleFonts.poppins(
+                                        color: Colors.white,
+                                        fontSize: 24,
+                                        fontWeight: FontWeight.bold,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                SizedBox(height: 20),
+                                // Stats Overview
+                                Column(
+                                  children: [
+                                    _buildDesktopSidebarStat('Total Submissions', _tasks.length.toString()),
+                                    SizedBox(height: 12),
+                                    _buildDesktopSidebarStat('Total Users', _users.length.toString()),
+                                    SizedBox(height: 12),
+                                    _buildDesktopSidebarStat('Pending Reviews', _tasks.where((task) => task['status'] == 'pending').length.toString()),
+                                  ],
+                                ),
+                              ],
+                            ),
+                          ),
+                          Divider(color: Colors.white24),
+                          // Actions
+                          Expanded(
+                            child: Padding(
+                              padding: EdgeInsets.all(16),
+                              child: Column(
+                                children: [
+                                  ElevatedButton.icon(
+                                    onPressed: _isUploadingCSV ? null : _uploadCSV,
+                                    icon: Icon(Icons.upload_file, color: Colors.white),
+                                    label: Text(
+                                      'Upload CSV',
+                                      style: GoogleFonts.poppins(color: Colors.white, fontSize: 16),
+                                    ),
+                                    style: ElevatedButton.styleFrom(
+                                      backgroundColor: Colors.green[600],
+                                      minimumSize: Size(double.infinity, 50),
+                                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                                    ),
+                                  ),
+                                  SizedBox(height: 12),
+                                  ElevatedButton.icon(
+                                    onPressed: _loadData,
+                                    icon: Icon(Icons.refresh, color: Colors.white),
+                                    label: Text(
+                                      'Refresh Data',
+                                      style: GoogleFonts.poppins(color: Colors.white, fontSize: 16),
+                                    ),
+                                    style: ElevatedButton.styleFrom(
+                                      backgroundColor: Colors.blue[600],
+                                      minimumSize: Size(double.infinity, 50),
+                                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                                    ),
+                                  ),
+                                  Spacer(),
+                                  ElevatedButton.icon(
+                                    onPressed: _clearSharedPreferences,
+                                    icon: Icon(Icons.logout, color: Colors.white),
+                                    label: Text(
+                                      'Logout',
+                                      style: GoogleFonts.poppins(color: Colors.white, fontSize: 16),
+                                    ),
+                                    style: ElevatedButton.styleFrom(
+                                      backgroundColor: Colors.red[600],
+                                      minimumSize: Size(double.infinity, 50),
+                                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    // Main Content
+                    Expanded(
+                      child: SingleChildScrollView(
+                        padding: EdgeInsets.all(32),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            // Header
+                            Row(
+                              children: [
+                                Text(
+                                  'Admin Dashboard',
+                                  style: GoogleFonts.poppins(
+                                    fontSize: 32,
+                                    fontWeight: FontWeight.bold,
+                                    color: Colors.white,
+                                  ),
+                                ),
+                                Spacer(),
+                                if (_isUploadingCSV) 
+                                  Container(
+                                    padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                                    decoration: BoxDecoration(
+                                      color: Colors.orange[700],
+                                      borderRadius: BorderRadius.circular(20),
+                                    ),
+                                    child: Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        SizedBox(
+                                          width: 16,
+                                          height: 16,
+                                          child: CircularProgressIndicator(
+                                            strokeWidth: 2,
+                                            color: Colors.white,
+                                          ),
+                                        ),
+                                        SizedBox(width: 8),
+                                        Text(
+                                          'Processing CSV...',
+                                          style: GoogleFonts.poppins(color: Colors.white, fontSize: 14),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                              ],
+                            ),
+                            SizedBox(height: 32),
+                            // Data Tables in Grid Layout
+                            Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                // Submissions Table
+                                Expanded(
+                                  flex: 2,
+                                  child: Card(
+                                    color: Color(0xFF1E2A3A),
+                                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                                    child: Padding(
+                                      padding: EdgeInsets.all(24),
+                                      child: Column(
+                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        children: [
+                                          Text(
+                                            'Recent Submissions',
+                                            style: GoogleFonts.poppins(
+                                              fontSize: 24,
+                                              fontWeight: FontWeight.bold,
+                                              color: Colors.white,
+                                            ),
+                                          ),
+                                          SizedBox(height: 20),
+                                          Container(
+                                            height: 400,
+                                            child: _tasks.isEmpty
+                                                ? Center(
+                                                    child: Text(
+                                                      'No submissions found',
+                                                      style: GoogleFonts.poppins(color: Colors.white70, fontSize: 16),
+                                                    ),
+                                                  )
+                                                : ListView.builder(
+                                                    itemCount: _tasks.length,
+                                                    itemBuilder: (context, index) {
+                                                      return _buildDesktopSubmissionCard(_tasks[index]);
+                                                    },
+                                                  ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                                SizedBox(width: 20),
+                                // Users Table
+                                Expanded(
+                                  flex: 1,
+                                  child: Card(
+                                    color: Color(0xFF1E2A3A),
+                                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                                    child: Padding(
+                                      padding: EdgeInsets.all(24),
+                                      child: Column(
+                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        children: [
+                                          Row(
+                                            children: [
+                                              Text(
+                                                'Users',
+                                                style: GoogleFonts.poppins(
+                                                  fontSize: 24,
+                                                  fontWeight: FontWeight.bold,
+                                                  color: Colors.white,
+                                                ),
+                                              ),
+                                              Spacer(),
+                                              Text(
+                                                '${_filteredUsers.length}',
+                                                style: GoogleFonts.poppins(
+                                                  fontSize: 18,
+                                                  color: Colors.blue[400],
+                                                  fontWeight: FontWeight.bold,
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                          SizedBox(height: 16),
+                                          // Search Bar
+                                          Container(
+                                            decoration: BoxDecoration(
+                                              color: Color(0xFF2A3647),
+                                              borderRadius: BorderRadius.circular(12),
+                                            ),
+                                            child: TextField(
+                                              controller: _searchController,
+                                              decoration: InputDecoration(
+                                                hintText: 'Search users...',
+                                                hintStyle: GoogleFonts.poppins(color: Colors.white54),
+                                                prefixIcon: Icon(Icons.search, color: Colors.white54),
+                                                border: InputBorder.none,
+                                                contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                                              ),
+                                              style: GoogleFonts.poppins(color: Colors.white),
+                                            ),
+                                          ),
+                                          SizedBox(height: 16),
+                                          Container(
+                                            height: 320,
+                                            child: _filteredUsers.isEmpty
+                                                ? Center(
+                                                    child: Text(
+                                                      _isSearching ? 'No users found' : 'No users registered',
+                                                      style: GoogleFonts.poppins(color: Colors.white70, fontSize: 16),
+                                                    ),
+                                                  )
+                                                : ListView.builder(
+                                                    itemCount: _filteredUsers.length,
+                                                    itemBuilder: (context, index) {
+                                                      return _buildDesktopUserCard(_filteredUsers[index]);
+                                                    },
+                                                  ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+    );
+  }
+
+  Widget _buildDesktopSidebarStat(String label, String value) {
+    return Container(
+      width: double.infinity,
+      padding: EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Color(0xFF2A3647),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Column(
+        children: [
+          Text(
+            value,
+            style: GoogleFonts.poppins(
+              fontSize: 24,
+              fontWeight: FontWeight.bold,
+              color: Colors.blue[400],
+            ),
+          ),
+          SizedBox(height: 4),
+          Text(
+            label,
+            style: GoogleFonts.poppins(
+              fontSize: 12,
+              color: Colors.white70,
+            ),
+            textAlign: TextAlign.center,
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildDesktopSubmissionCard(Map<String, dynamic> task) {
+    final status = task['status'] ?? 'unknown';
+    final statusColor = status == 'approved' 
+        ? Colors.green 
+        : status == 'rejected' 
+            ? Colors.red 
+            : Colors.orange;
+
+    return Container(
+      margin: EdgeInsets.only(bottom: 12),
+      padding: EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Color(0xFF2A3647),
+        borderRadius: BorderRadius.circular(12),
+        border: Border(left: BorderSide(color: statusColor, width: 4)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  task['task'] ?? 'Unknown Task',
+                  style: GoogleFonts.poppins(
+                    color: Colors.white,
+                    fontWeight: FontWeight.w600,
+                    fontSize: 16,
+                  ),
+                ),
+              ),
+              Container(
+                padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                decoration: BoxDecoration(
+                  color: statusColor.withOpacity(0.2),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Text(
+                  status.toUpperCase(),
+                  style: GoogleFonts.poppins(
+                    color: statusColor,
+                    fontSize: 12,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          SizedBox(height: 8),
+          Text(
+            'User: ${task['userEmail'] ?? 'Unknown'}',
+            style: GoogleFonts.poppins(color: Colors.white70, fontSize: 14),
+          ),
+          if (task['submittedAt'] != null) ...[
+            SizedBox(height: 4),
+            Text(
+              'Submitted: ${DateTime.parse(task['submittedAt']).toLocal().toString().split('.')[0]}',
+              style: GoogleFonts.poppins(color: Colors.white54, fontSize: 12),
+            ),
+          ],
+          SizedBox(height: 12),
+          Row(
+            children: [
+              if (status == 'pending') ...[
+                ElevatedButton(
+                  onPressed: () => _approveTask(task['_id'], true),
+                  child: Text('Approve', style: GoogleFonts.poppins(fontSize: 12)),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Colors.green[600],
+                    foregroundColor: Colors.white,
+                    padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                  ),
+                ),
+                SizedBox(width: 8),
+                ElevatedButton(
+                  onPressed: () => _approveTask(task['_id'], false),
+                  child: Text('Reject', style: GoogleFonts.poppins(fontSize: 12)),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Colors.red[600],
+                    foregroundColor: Colors.white,
+                    padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                  ),
+                ),
+              ],
+              Spacer(),
+              IconButton(
+                onPressed: () => _deleteTask(task['_id']),
+                icon: Icon(Icons.delete, color: Colors.red[400], size: 20),
+                tooltip: 'Delete Submission',
+                constraints: BoxConstraints(minWidth: 32, minHeight: 32),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildDesktopUserCard(Map<String, dynamic> user) {
+    return Container(
+      margin: EdgeInsets.only(bottom: 8),
+      padding: EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: Color(0xFF2A3647),
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            user['name'] ?? 'Unknown User',
+            style: GoogleFonts.poppins(
+              color: Colors.white,
+              fontWeight: FontWeight.w600,
+              fontSize: 14,
+            ),
+          ),
+          SizedBox(height: 4),
+          Text(
+            user['email'] ?? 'No email',
+            style: GoogleFonts.poppins(
+              color: Colors.white70,
+              fontSize: 12,
+            ),
+          ),
+          SizedBox(height: 8),
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  'Level ${user['level'] ?? 0} • ${user['totalXP'] ?? 0} XP',
+                  style: GoogleFonts.poppins(
+                    color: Colors.blue[400],
+                    fontSize: 11,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+              ),
+              IconButton(
+                icon: Icon(Icons.delete, color: Colors.red[400], size: 16),
+                onPressed: user['_id'] != null ? () => _deleteUser(user['_id']) : null,
+                tooltip: 'Delete User',
+                constraints: BoxConstraints(minWidth: 24, minHeight: 24),
+                padding: EdgeInsets.all(2),
+              ),
+            ],
+          ),
+        ],
       ),
     );
   }
